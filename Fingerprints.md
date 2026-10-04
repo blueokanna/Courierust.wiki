@@ -15,13 +15,13 @@ let hash = ja3_hash(&profile);      // 32 hex chars
 # }
 ```
 
-The Chrome profile is checked against the public record in the test suite:
+`chrome_tls_profile()` follows a recent Chromium build (the well-known published record `cd08e31494f9531f560d64c695473da9` is pinned by the vector tests against a frozen sample profile):
 
 ```rust
 # use courierust::courierust_fingerprint::{chrome_tls_profile, ja3_hash};
 # fn main() {
 # let profile = chrome_tls_profile();
-assert_eq!(ja3_hash(&profile), "cd08e31494f9531f560d64c695473da9");
+assert_eq!(ja3_hash(&profile), "23c2f821fd77de621da85a7d154567cb");
 # }
 ```
 
@@ -34,7 +34,7 @@ use courierust::courierust_fingerprint::ja4;
 # let profile = courierust::courierust_fingerprint::chrome_tls_profile();
 let f = ja4(&profile);
 // format: t<version>d<ciphers>h<extensions><alpn>_<SNI hash>_<cipher hash>
-assert_eq!(f, "t13d1516h2_8daaf6152771_e5627efa2ab1");
+assert_eq!(f, "t13d1516h2_8daaf6152771_806a8c22fdea");
 # }
 ```
 
@@ -102,11 +102,13 @@ The HTTP/2 side is covered directly: use `ChromeH2Fingerprint::h2_config()` as t
 
 ## Verification
 
-The test suite pins the public records:
+The test suite pins both the live profile and the published record:
 
 ```rust
-// JA3 (Chrome)     -> cd08e31494f9531f560d64c695473da9
-// JA4 (Chrome)     -> t13d1516h2_8daaf6152771_e5627efa2ab1
+// JA3 (live profile)    -> 23c2f821fd77de621da85a7d154567cb
+// JA4 (live profile)    -> t13d1516h2_8daaf6152771_806a8c22fdea
+// JA3 (frozen sample)   -> cd08e31494f9531f560d64c695473da9
+// JA4 (frozen sample)   -> t13d1516h2_8daaf6152771_e5627efa2ab1
 ```
 
 Run `cargo test --lib` to see the fingerprint tests pass against these.
